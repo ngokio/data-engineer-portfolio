@@ -9,9 +9,8 @@ from typing import Optional
 from .config import settings
 import pandas as pd
 import os
+
 API_KEY = os.getenv("API_KEY", settings.API_KEY)
-
-
 
 async def verify_api_key(x_api_key: str = Header(..., alias="x-api-key")):
     if x_api_key.strip() != API_KEY.strip():
@@ -24,7 +23,7 @@ async def lifespan(app: FastAPI):
         await conn.run_sync(Base.metadata.create_all)
     yield
 
-app = FastAPI(title="Data Ingest API - Shopify / Stripe", lifespan=lifespan)
+app = FastAPI(title="Data Ingest API - 【entity-Shopify¦canonical_name=Shopify】 / Stripe", lifespan=lifespan)
 
 @app.get("/health")
 async def health():
@@ -46,20 +45,23 @@ async def stats(db: AsyncSession = Depends(get_db)):
 
 @app.get("/anomalies")
 async def anomalies(db: AsyncSession = Depends(get_db)):
-    # On récupère tout pour calculer, comme un prof de maths
     events = await crud.get_events(db, limit=5000)
     if not events:
-        return {"total": 0, "moyenne": 0, "seuil": 0, "anomalies": []}
+        return {"total": 0, "q1": 0, "q3": 0, "seuil": 0, "anomalies": []}
 
     df = pd.DataFrame([{"amount": e.amount or 0, "source": e.source, "created_at": str(e.created_at), "id": str(e.id)} for e in events])
-    moyenne = float(df["amount"].mean())
-    ecart_type = float(df["amount"].std() or 0)
-    seuil = moyenne + 2 * ecart_type
+
+    # Méthode IQR - prof de maths
+    q1 = float(df["amount"].quantile(0.25))
+    q3 = float(df["amount"].quantile(0.75))
+    iqr = q3 - q1
+    seuil = q3 + 1.5 * iqr
 
     anom = df[df["amount"] > seuil].to_dict(orient="records")
     return {
         "total": len(events),
-        "moyenne": round(moyenne, 2),
+        "q1": round(q1, 2),
+        "q3": round(q3, 2),
         "seuil": round(seuil, 2),
         "anomalies": anom
     }
