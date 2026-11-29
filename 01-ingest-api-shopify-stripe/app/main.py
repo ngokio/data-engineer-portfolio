@@ -9,7 +9,7 @@ from typing import Optional
 from .config import settings
 import pandas as pd
 import os
-from app.forecast import prepare_daily_revenue, train_prophet, make_forecast
+from app.forecast import train_prophet, make_forecast
 
 API_KEY = os.getenv("API_KEY", settings.API_KEY)
 
@@ -73,18 +73,17 @@ async def anomalies(db: AsyncSession = Depends(get_db)):
 
 
 @app.get("/forecast")
-def get_forecast(jours: int = 7):
-    # 1. Tu recuperes tes donnees comme pour /stats
-    # Remplace df par ta variable deja existante
-    # Exemple : df = ton DataFrame Shopify + Stripe
-    daily = prepare_daily_revenue(df)
-    
-    # 2. Tu entraines Prophet
+async def forecast(jours: int = 7, db: AsyncSession = Depends(get_db)):
+    rows = await crud.get_daily_revenue(db)
+    if not rows:
+        return {"methode": "prophet", "horizon_jours": jours, "previsions": []}
+
+    daily = pd.DataFrame([{"ds": r.date, "y": float(r.montant or 0)} for r in rows])
+    daily["ds"] = pd.to_datetime(daily["ds"])
+
     model = train_prophet(daily)
-    
-    # 3. Tu previs
     result = make_forecast(model, jours=jours)
-    
+
     return {
         "methode": "prophet",
         "horizon_jours": jours,
