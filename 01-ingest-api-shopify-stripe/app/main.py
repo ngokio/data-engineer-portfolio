@@ -9,6 +9,7 @@ from typing import Optional
 from .config import settings
 import pandas as pd
 import os
+from app.forecast import prepare_daily_revenue, train_prophet, make_forecast
 
 API_KEY = os.getenv("API_KEY", settings.API_KEY)
 
@@ -67,6 +68,29 @@ async def anomalies(db: AsyncSession = Depends(get_db)):
         "seuil": round(seuil, 2),
         "anomalies": anom
     }
+
+# Endpoint FORECAST - Module 8 etape 2
+
+
+@app.get("/forecast")
+def get_forecast(jours: int = 7):
+    # 1. Tu recuperes tes donnees comme pour /stats
+    # Remplace df par ta variable deja existante
+    # Exemple : df = ton DataFrame Shopify + Stripe
+    daily = prepare_daily_revenue(df)
+    
+    # 2. Tu entraines Prophet
+    model = train_prophet(daily)
+    
+    # 3. Tu previs
+    result = make_forecast(model, jours=jours)
+    
+    return {
+        "methode": "prophet",
+        "horizon_jours": jours,
+        "previsions": result.to_dict(orient="records")
+    }
+
 
 @app.get("/dashboard", tags=["dashboard"])
 async def dashboard():
