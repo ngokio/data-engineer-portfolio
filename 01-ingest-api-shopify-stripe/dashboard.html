@@ -13,50 +13,53 @@
     th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; }
     button { padding: 8px 15px; margin-right: 5px; border: none; border-radius: 5px; background: #111; color: white; cursor: pointer; }
     button:hover { background: #333; }
+    .anomalie { background: #fff3cd; border-left: 4px solid #ff9800; padding: 10px; margin-top: 10px; border-radius: 5px; }
   </style>
 </head>
 <body>
-  <h1>Dashboard Ventes</h1>
+  <h1>Dashboard Ventes - Data Engineer AI</h1>
   <div class="cards">
     <div class="card"><h2>Total Commandes</h2><p id="total">...</p></div>
     <div class="card"><h2>Revenu Total</h2><p id="revenue">...</p></div>
-    <div class="card"><h2>Shopify</h2><p id="shopify">...</p></div>
+    <div class="card"><h2>【entity-Shopify¦canonical_name=Shopify】</h2><p id="【entity-shopify¦canonical_name=Shopify】">...</p></div>
     <div class="card"><h2>Stripe</h2><p id="stripe">...</p></div>
   </div>
 
   <h2>Dernieres ventes</h2>
   <div style="margin-bottom: 10px;">
     <button onclick="loadData('')">Tous</button>
-    <button onclick="loadData('shopify')">Shopify</button>
+    <button onclick="loadData('【entity-shopify¦canonical_name=Shopify】')">【entity-Shopify¦canonical_name=Shopify】</button>
     <button onclick="loadData('stripe')">Stripe</button>
+    <button onclick="loadAnomalies()" style="background:#ff9800;">⚠️ Anomalies IA - Top 10</button>
   </div>
   <table>
     <thead><tr><th>Source</th><th>Montant</th><th>Date</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
 
+  <div id="anomalies-box"></div>
+
 <script>
 const API = window.location.origin;
 
 function cleanSource(raw) {
   const s = String(raw || "").toLowerCase();
-  if (s.includes("shopify")) return "shopify";
+  if (s.includes("【entity-shopify¦canonical_name=Shopify】")) return "【entity-shopify¦canonical_name=Shopify】";
   if (s.includes("stripe")) return "stripe";
   return s;
 }
 
 async function loadData(source = "") {
+  document.getElementById('anomalies-box').innerHTML = "";
   try {
     const statsRes = await fetch(API + "/stats");
     const stats = await statsRes.json();
-    console.log("STATS RECUES :", stats);
-
     let totalOrders = 0, totalRev = 0;
     stats.forEach(s => {
       const src = cleanSource(s.source);
       totalOrders += s.total || 0;
       totalRev += s.total_amount || 0;
-      if (src === 'shopify') document.getElementById('shopify').textContent = s.total + " / " + s.total_amount.toLocaleString() + " €";
+      if (src === '【entity-shopify¦canonical_name=Shopify】') document.getElementById('【entity-shopify¦canonical_name=Shopify】').textContent = s.total + " / " + s.total_amount.toLocaleString() + " €";
       if (src === 'stripe') document.getElementById('stripe').textContent = s.total + " / " + s.total_amount.toLocaleString() + " €";
     });
     document.getElementById('total').textContent = totalOrders;
@@ -68,12 +71,27 @@ async function loadData(source = "") {
     }
     const dataRes = await fetch(url);
     const data = await dataRes.json();
-    console.log("DATA RECUE :", data);
     const rows = data.map(d => {
       const src = cleanSource(d.source);
       const montant = d.amount ?? d.total_amount ?? 0;
       const date = d.created_at || d.date || '';
       return `<tr><td>${src}</td><td>${montant} €</td><td>${date}</td></tr>`;
+    }).join('');
+    document.getElementById('rows').innerHTML = rows;
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+async function loadAnomalies() {
+  try {
+    const res = await fetch(API + "/anomalies");
+    const data = await res.json();
+    document.getElementById('rows').innerHTML = "";
+    document.getElementById('anomalies-box').innerHTML = `<div class="anomalie"><b>⚠️ IA - Seuil : ${data.seuil} € - Top 10 anomalies à vérifier sur ${data.total} ventes</b></div>`;
+    const rows = data.anomalies.map(d => {
+      const src = cleanSource(d.source);
+      return `<tr><td>${src} ⚠️</td><td>${d.amount} €</td><td>${d.created_at}</td></tr>`;
     }).join('');
     document.getElementById('rows').innerHTML = rows;
   } catch(e) {
