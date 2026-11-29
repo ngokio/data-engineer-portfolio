@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from . import models, schemas
 
+
 async def bulk_insert(db: AsyncSession, bulk: schemas.BulkCreate):
     # Méthode DE pro : bulk insert, pas de boucle
     objects = [
@@ -32,4 +33,21 @@ async def get_stats(db: AsyncSession):
         func.sum(models.DataEvent.amount).label("total_amount")
     ).group_by(models.DataEvent.source)
     result = await db.execute(query)
+    return result.all()
+
+
+# crud.py - pour /forecast
+
+async def get_daily_revenue(db: AsyncSession):
+    # Adapte Transaction par ton vrai nom de modele
+    # Si ton modele s'appelle Order, mets Order
+    stmt = (
+        select(
+            func.date(Transaction.created_at).label("date"),
+            func.sum(Transaction.amount).label("montant")
+        )
+        .group_by(func.date(Transaction.created_at))
+        .order_by(func.date(Transaction.created_at))
+    )
+    result = await db.execute(stmt)
     return result.all()
