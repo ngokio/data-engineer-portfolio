@@ -21,15 +21,13 @@
   <div class="cards">
     <div class="card"><h2>Total Commandes</h2><p id="total">...</p></div>
     <div class="card"><h2>Revenu Total</h2><p id="revenue">...</p></div>
-    <div class="card"><h2>【entity-Shopify¦canonical_name=Shopify】</h2><p id="【entity-shopify¦canonical_name=Shopify】">...</p></div>
-    <div class="card"><h2>Stripe</h2><p id="stripe">...</p></div>
+    <div Shopify Shopify    <div class="card"><h2>Stripe</h2><p id="stripe">...</p></div>
   </div>
 
   <h2>Dernieres ventes</h2>
   <div style="margin-bottom: 10px;">
     <button onclick="loadData('')">Tous</button>
-    <button onclick="loadData('【entity-shopify¦canonical_name=Shopify】')">【entity-Shopify¦canonical_name=Shopify】</button>
-    <button onclick="loadData('stripe')">Stripe</button>
+    <button Shopify    <button onclick="loadData('stripe')">Stripe</button>
     <button onclick="loadAnomalies()" style="background:#ff9800;">⚠️ Anomalies IA - Top 10</button>
   </div>
   <table>
@@ -44,8 +42,7 @@ const API = window.location.origin;
 
 function cleanSource(raw) {
   const s = String(raw || "").toLowerCase();
-  if (s.includes("【entity-shopify¦canonical_name=Shopify】")) return "【entity-shopify¦canonical_name=Shopify】";
-  if (s.includes("stripe")) return "stripe";
+  if Shopify return Shopify  if (s.includes("stripe")) return "stripe";
   return s;
 }
 
@@ -59,7 +56,7 @@ async function loadData(source = "") {
       const src = cleanSource(s.source);
       totalOrders += s.total || 0;
       totalRev += s.total_amount || 0;
-      if (src === '【entity-shopify¦canonical_name=Shopify】') document.getElementById('【entity-shopify¦canonical_name=Shopify】').textContent = s.total + " / " + s.total_amount.toLocaleString() + " €";
+      if (src === Shopify Shopify = s.total + " / " + s.total_amount.toLocaleString() + " €";
       if (src === 'stripe') document.getElementById('stripe').textContent = s.total + " / " + s.total_amount.toLocaleString() + " €";
     });
     document.getElementById('total').textContent = totalOrders;
