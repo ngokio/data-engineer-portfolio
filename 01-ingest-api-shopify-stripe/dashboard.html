@@ -1,101 +1,45 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Dashboard Ventes - Client</title>
-  <style>
-    body { font-family: sans-serif; padding: 20px; background: #f5f5f5; }
-    .cards { display: flex; gap: 15px; }
-    .card { background: white; padding: 20px; border-radius: 10px; flex: 1; box-shadow: 0 2px 5px #ddd; }
-    .card h2 { margin: 0; font-size: 14px; color: #666; }
-    .card p { font-size: 28px; margin: 10px 0 0; font-weight: bold; }
-    table { width: 100%; background: white; border-collapse: collapse; margin-top: 20px; }
-    th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; }
-    button { padding: 8px 15px; margin-right: 5px; border: none; border-radius: 5px; background: #111; color: white; cursor: pointer; }
-    button:hover { background: #333; }
-    .anomalie { background: #fff3cd; border-left: 4px solid #ff9800; padding: 10px; margin-top: 10px; border-radius: 5px; }
-  </style>
-</head>
+<html><head><meta charset="utf-8"><title>Dashboard Ventes</title>
+<style>
+body{font-family:sans-serif;padding:20px;background:#f5f5f5}
+.cards{display:flex;gap:15px}
+.card{background:white;padding:20px;border-radius:10px;flex:1}
+.card h2{margin:0;font-size:14px;color:#666}
+.card p{font-size:28px;margin:10px 0 0;font-weight:bold}
+table{width:100%;background:white;border-collapse:collapse;margin-top:20px}
+th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
+button{padding:8px 15px;margin-right:5px;border:none;border-radius:5px;background:#111;color:white;cursor:pointer}
+</style></head>
 <body>
-  <h1>Dashboard Ventes - Data Engineer AI</h1>
-  <div class="cards">
-    <div class="card"><h2>Total Commandes</h2><p id="total">...</p></div>
-    <div class="card"><h2>Revenu Total</h2><p id="revenue">...</p></div>
-    <div Shopify Shopify    <div class="card"><h2>Stripe</h2><p id="stripe">...</p></div>
-  </div>
-
-  <h2>Dernieres ventes</h2>
-  <div style="margin-bottom: 10px;">
-    <button onclick="loadData('')">Tous</button>
-    <button Shopify    <button onclick="loadData('stripe')">Stripe</button>
-    <button onclick="loadAnomalies()" style="background:#ff9800;">⚠️ Anomalies IA - Top 10</button>
-  </div>
-  <table>
-    <thead><tr><th>Source</th><th>Montant</th><th>Date</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-
-  <div id="anomalies-box"></div>
-
+<h1>Dashboard Ventes - Data Engineer AI</h1>
+<div class="cards">
+<div class="card"><h2>Total Commandes</h2><p id="total">...</p></div>
+<div class="card"><h2>Revenu Total</h2><p id="revenue">...</p></div>
+<div class="card"><h2>Shopify</h2><p id="shopify">...</p></div>
+<div class="card"><h2>Stripe</h2><p id="stripe">...</p></div>
+</div>
+<h2>Dernieres ventes</h2>
+<div><button onclick="loadData('')">Tous</button>
+<button onclick="loadData('shopify')">Shopify</button>
+<button onclick="loadData('stripe')">Stripe</button>
+<button onclick="loadAnomalies()" style="background:#ff9800;">Anomalies IA - Top 10</button></div>
+<table><thead><tr><th>Source</th><th>Montant</th><th>Date</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="anomalies-box"></div>
 <script>
 const API = window.location.origin;
-
-function cleanSource(raw) {
-  const s = String(raw || "").toLowerCase();
-  if Shopify return Shopify  if (s.includes("stripe")) return "stripe";
-  return s;
-}
-
-async function loadData(source = "") {
-  document.getElementById('anomalies-box').innerHTML = "";
-  try {
-    const statsRes = await fetch(API + "/stats");
-    const stats = await statsRes.json();
-    let totalOrders = 0, totalRev = 0;
-    stats.forEach(s => {
-      const src = cleanSource(s.source);
-      totalOrders += s.total || 0;
-      totalRev += s.total_amount || 0;
-      if (src === Shopify Shopify = s.total + " / " + s.total_amount.toLocaleString() + " €";
-      if (src === 'stripe') document.getElementById('stripe').textContent = s.total + " / " + s.total_amount.toLocaleString() + " €";
-    });
-    document.getElementById('total').textContent = totalOrders;
-    document.getElementById('revenue').textContent = totalRev.toLocaleString() + " €";
-
-    let url = API + "/data?limit=10";
-    if (source !== "") {
-      url = API + "/data?source=" + source + "&limit=10";
-    }
-    const dataRes = await fetch(url);
-    const data = await dataRes.json();
-    const rows = data.map(d => {
-      const src = cleanSource(d.source);
-      const montant = d.amount ?? d.total_amount ?? 0;
-      const date = d.created_at || d.date || '';
-      return `<tr><td>${src}</td><td>${montant} €</td><td>${date}</td></tr>`;
-    }).join('');
-    document.getElementById('rows').innerHTML = rows;
-  } catch(e) {
-    console.error(e);
-  }
-}
-
-async function loadAnomalies() {
-  try {
-    const res = await fetch(API + "/anomalies");
-    const data = await res.json();
-    document.getElementById('rows').innerHTML = "";
-    document.getElementById('anomalies-box').innerHTML = `<div class="anomalie"><b>⚠️ IA - Seuil : ${data.seuil} € - Top 10 anomalies à vérifier sur ${data.total} ventes</b></div>`;
-    const rows = data.anomalies.map(d => {
-      const src = cleanSource(d.source);
-      return `<tr><td>${src} ⚠️</td><td>${d.amount} €</td><td>${d.created_at}</td></tr>`;
-    }).join('');
-    document.getElementById('rows').innerHTML = rows;
-  } catch(e) {
-    console.error(e);
-  }
-}
+function cleanSource(r){ const v=String(r||"").toLowerCase(); if(v.includes("shopify")) return "shopify"; if(v.includes("stripe")) return "stripe"; return v; }
+async function loadData(source=""){ document.getElementById('anomalies-box').innerHTML="";
+try{ const rs=await fetch(API+"/stats"); const st=await rs.json(); let t=0,rev=0;
+st.forEach(x=>{ const src=cleanSource(x.source); t+=x.total||0; rev+=x.total_amount||0;
+if(src==="shopify") document.getElementById("shopify").textContent=x.total+" / "+x.total_amount.toLocaleString()+" EUR";
+if(src==="stripe") document.getElementById("stripe").textContent=x.total+" / "+x.total_amount.toLocaleString()+" EUR"; });
+document.getElementById('total').textContent=t;
+document.getElementById('revenue').textContent=rev.toLocaleString()+" EUR";
+let url=API+"/data?limit=10"; if(source!=="") url=API+"/data?source="+source+"&limit=10";
+const dr=await fetch(url); const data=await dr.json();
+document.getElementById('rows').innerHTML=data.map(d=>`<tr><td>${cleanSource(d.source)}</td><td>${d.amount} EUR</td><td>${d.created_at||""}</td></tr>`).join(''); }catch(e){console.error(e)} }
+async function loadAnomalies(){ try{ const r=await fetch(API+"/anomalies"); const d=await r.json();
+document.getElementById('anomalies-box').innerHTML=`<div><b>IA - Seuil : ${d.seuil} EUR - Top 10 sur ${d.total} ventes</b></div>`;
+document.getElementById('rows').innerHTML=d.anomalies.map(x=>`<tr><td>${cleanSource(x.source)} !</td><td>${x.amount} EUR</td><td>${x.created_at}</td></tr>`).join(''); }catch(e){console.error(e)} }
 loadData("");
-</script>
-</body>
-</html>
+</script></body></html>
