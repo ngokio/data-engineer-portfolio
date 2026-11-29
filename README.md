@@ -10,7 +10,7 @@ Je construis des API d'ingestion qui transforment des fichiers Excel / Shopify /
 - **Stats :** https://data-ingest-api-l8r1.onrender.com/stats
 - **Anomalies IA :** https://data-ingest-api-l8r1.onrender.com/anomalies
 
-> 5000 lignes ingérées : 3726 【entity-Shopify¦canonical_name=Shopify】 + 1274 Stripe = 3 024 063 €
+> 5000 lignes ingérées : 3726 Shopify + 1274 Stripe = 3 024 063 €
 > IA : TOP 10 anomalies détectées, seuil 1984 €
 
 ## Mes services
@@ -19,7 +19,7 @@ Je construis des API d'ingestion qui transforment des fichiers Excel / Shopify /
 - Disponible sur Malt & LinkedIn
 
 ## Projets
-- 01 - Ingest API 【entity-Shopify¦canonical_name=Shopify】 / Stripe + IA : FastAPI + Postgres + Docker, 5000 lignes Excel nettoyées et ingérées, détection d'anomalies TOP 10
+- 01 - Ingest API Shopify / Stripe + IA : FastAPI + Postgres + Docker, 5000 lignes Excel nettoyées et ingérées, détection d'anomalies TOP 10
 - 02 - Dashboard Client : avec bouton Anomalies IA
 
 ## Stack
