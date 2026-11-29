@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
         await conn.run_sync(Base.metadata.create_all)
     yield
 
-app = FastAPI(title="Data Ingest API - 【entity-Shopify¦canonical_name=Shopify】 / Stripe", lifespan=lifespan)
+app = FastAPI(title="Data Ingest API - Shopify / Stripe", lifespan=lifespan)
 
 @app.get("/health")
 async def health():
@@ -50,12 +50,14 @@ async def anomalies(db: AsyncSession = Depends(get_db)):
         return {"total": 0, "q1": 0, "q3": 0, "seuil": 0, "anomalies": []}
 
     df = pd.DataFrame([{"amount": e.amount or 0, "source": e.source, "created_at": str(e.created_at), "id": str(e.id)} for e in events])
+    # On enlève les montants à 0, ce sont des erreurs, pas des ventes
     df = df[df["amount"] > 0]
-    # Méthode IQR - prof de maths
+
+    # Méthode percentile 98 - pour données uniformes
+    # Seuil = top 2% des plus grosses ventes à vérifier
     q1 = float(df["amount"].quantile(0.25))
     q3 = float(df["amount"].quantile(0.75))
-    iqr = q3 - q1
-    seuil = q3 + 1.5 * iqr
+    seuil = float(df["amount"].quantile(0.98))
 
     anom = df[df["amount"] > seuil].to_dict(orient="records")
     return {
