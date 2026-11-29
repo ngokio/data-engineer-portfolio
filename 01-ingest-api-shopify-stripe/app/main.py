@@ -44,6 +44,26 @@ async def stats(db: AsyncSession = Depends(get_db)):
     rows = await crud.get_stats(db)
     return [{"source": r.source, "total": r.total, "total_amount": float(r.total_amount or 0)} for r in rows]
 
+@app.get("/anomalies")
+async def anomalies(db: AsyncSession = Depends(get_db)):
+    # On récupère tout pour calculer, comme un prof de maths
+    events = await crud.get_events(db, limit=5000)
+    if not events:
+        return {"total": 0, "moyenne": 0, "seuil": 0, "anomalies": []}
+
+    df = pd.DataFrame([{"amount": e.amount or 0, "source": e.source, "created_at": str(e.created_at), "id": str(e.id)} for e in events])
+    moyenne = float(df["amount"].mean())
+    ecart_type = float(df["amount"].std() or 0)
+    seuil = moyenne + 2 * ecart_type
+
+    anom = df[df["amount"] > seuil].to_dict(orient="records")
+    return {
+        "total": len(events),
+        "moyenne": round(moyenne, 2),
+        "seuil": round(seuil, 2),
+        "anomalies": anom
+    }
+
 @app.get("/dashboard", tags=["dashboard"])
 async def dashboard():
     dashboard_path = Path(__file__).resolve().parent.parent / "dashboard.html"
