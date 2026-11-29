@@ -50,7 +50,7 @@ async def anomalies(db: AsyncSession = Depends(get_db)):
         return {"total": 0, "q1": 0, "q3": 0, "seuil": 0, "anomalies": []}
 
     df = pd.DataFrame([{"amount": e.amount or 0, "source": e.source, "created_at": str(e.created_at), "id": str(e.id)} for e in events])
-
+    df = df[df["amount"] > 0]
     # Méthode IQR - prof de maths
     q1 = float(df["amount"].quantile(0.25))
     q3 = float(df["amount"].quantile(0.75))
