@@ -1,26 +1,44 @@
-[Tests](https://github.com/ngokio/data-engineer-portfolio/actions/workflows/tests.yml/badge.svg)
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-green)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
+![Docker](https://img.shields.io/badge/Docker-Ready-blue)
+[![Live Demo](https://img.shields.io/badge/Live-Dashboard-brightgreen)](https://data-ingest-api-l8r1.onrender.com/dashboard)
 
-# Data Engineer Portfolio - Christian | Freelance - Data Engineer AI
 
-Je construis des API d'ingestion qui transforment des fichiers Excel / Shopify / Stripe dégueulasses en données propres dans Postgres, avec détection d'anomalies IA.
+# 01 - Ingest API Shopify / Stripe + Anomalies IA + Forecast
 
-## Démo live
-- **Dashboard :** https://data-ingest-api-l8r1.onrender.com/dashboard
-- **API Health :** https://data-ingest-api-l8r1.onrender.com/health
-- **Stats :** https://data-ingest-api-l8r1.onrender.com/stats
-- **Anomalies IA :** https://data-ingest-api-l8r1.onrender.com/anomalies
+API de Data Engineering qui ingère, nettoie, détecte les anomalies et prévoit les ventes.
 
-> 5000 lignes ingérées : 3726 Shopify + 1274 Stripe = 3 024 063 €
-> IA : TOP 10 anomalies détectées, seuil 1984 €
+**Live :** https://data-ingest-api-l8r1.onrender.com/dashboard
+**Demo :** https://data-ingest-api-l8r1.onrender.com/forecast\?jours\=7
 
-## Mes services
-- API d'ingestion + Anomalies IA : 1500 € + 250 € / mois
-- Migration / Pipeline : 700 € / jour
-- Disponible sur Malt & LinkedIn
+## Ce que ça fait
 
-## Projets
-- 01 - Ingest API Shopify / Stripe + IA : FastAPI + Postgres + Docker, 5000 lignes Excel nettoyées et ingérées, détection d'anomalies TOP 10
-- 02 - Dashboard Client : avec bouton Anomalies IA
+- **Ingestion :** `POST /ingest/bulk` - 5000 lignes ingérées, Shopify + Stripe
+- **Stats :** `GET /stats` - Total, revenu par source
+- **Anomalies IA :** `GET /anomalies` - TOP 10, seuil 1984€ (top 1%)
+- **Forecast :** `GET /forecast?jours=7` - Prévision 7 jours, médiane 30j
+- **Dashboard :** `GET /dashboard` - Vue client
 
 ## Stack
-FastAPI, Postgres, Docker, Pandas, SQLAlchemy, Pydantic
+
+FastAPI, PostgreSQL, SQLAlchemy, Pandas, Scikit-learn, Docker, Render
+
+## Pourquoi c'est différent ?
+
+1. Pas juste des stats, de la prévision.
+2. Anomalies détectées automatiquement, pas à la main.
+3. Groupe par vraie date de vente (`payload.date_commande`), pas par date d'ingestion.
+
+## Offre
+
+- **Setup :** 1500€ - Installation + branchement Shopify / Stripe
+- **Abonnement :** 250€/mois - Monitoring, anomalies, forecast, support
+
+## Lancer en local
+
+```bash
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+
+
