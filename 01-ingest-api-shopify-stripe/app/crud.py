@@ -2,9 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from . import models, schemas
 
-
 async def bulk_insert(db: AsyncSession, bulk: schemas.BulkCreate):
-    # Méthode DE pro : bulk insert, pas de boucle
     objects = [
         models.DataEvent(
             source=e.source,
@@ -35,19 +33,21 @@ async def get_stats(db: AsyncSession):
     result = await db.execute(query)
     return result.all()
 
-
-# crud.py - pour /forecast
-
 async def get_daily_revenue(db: AsyncSession):
-    # Adapte models.DataEvent par ton vrai nom de modele
-    # Si ton modele s'appelle Order, mets Order
-    stmt = (
-        select(
-            func.date(models.DataEvent.created_at).label("date"),
-            func.sum(models.DataEvent.amount).label("montant")
-        )
-        .group_by(func.date(models.DataEvent.created_at))
-        .order_by(func.date(models.DataEvent.created_at))
-    )
-    result = await db.execute(stmt)
-    return result.all()
+    result = await db.execute(select(models.DataEvent))
+    events = result.scalars().all()
+    from collections import defaultdict
+    daily = defaultdict(float)
+    for e in events:
+        if not e.amount or e.amount <= 0:
+            continue
+        d = (e.payload or {}).get("date_commande")
+        if not d:
+            continue
+        daily[d] += float(e.amount)
+    class Row:
+        def __init__(self, date, montant):
+            self.date = date
+            self.montant = montant
+    rows = [Row(d, m) for d, m in sorted(daily.items())]
+    return rows
