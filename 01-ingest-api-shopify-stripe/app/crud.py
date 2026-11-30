@@ -39,15 +39,15 @@ async def get_stats(db: AsyncSession):
 # crud.py - pour /forecast
 
 async def get_daily_revenue(db: AsyncSession):
-    # Adapte Transaction par ton vrai nom de modele
+    # Adapte models.DataEvent par ton vrai nom de modele
     # Si ton modele s'appelle Order, mets Order
     stmt = (
         select(
-            func.date(Transaction.created_at).label("date"),
-            func.sum(Transaction.amount).label("montant")
+            func.date(models.DataEvent.created_at).label("date"),
+            func.sum(models.DataEvent.amount).label("montant")
         )
-        .group_by(func.date(Transaction.created_at))
-        .order_by(func.date(Transaction.created_at))
+        .group_by(func.date(models.DataEvent.created_at))
+        .order_by(func.date(models.DataEvent.created_at))
     )
     result = await db.execute(stmt)
     return result.all()
