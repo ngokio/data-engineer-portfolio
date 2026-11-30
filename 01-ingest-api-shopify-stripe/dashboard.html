@@ -42,4 +42,33 @@ async function loadAnomalies(){ try{ const r=await fetch(API+"/anomalies"); cons
 document.getElementById('anomalies-box').innerHTML=`<div><b>IA - Seuil : ${d.seuil} EUR - Top 10 sur ${d.total} ventes</b></div>`;
 document.getElementById('rows').innerHTML=d.anomalies.map(x=>`<tr><td>${cleanSource(x.source)} !</td><td>${x.amount} EUR</td><td>${x.created_at}</td></tr>`).join(''); }catch(e){console.error(e)} }
 loadData("");
-</script></body></html>
+</script>
+
+<!-- Module 8 etape 2 : Forecast -->
+<h2>📈 Forecast - 7 prochains jours</h2>
+<div id="forecast">Chargement...</div>
+
+<script>
+async function loadForecast() {
+  try {
+    const res = await fetch('/forecast?jours=7');
+    const data = await res.json();
+    const div = document.getElementById('forecast');
+    if (!data.previsions || data.previsions.length === 0) {
+      div.innerHTML = 'Pas de données';
+      return;
+    }
+    let html = '<table border="1" cellpadding="8"><tr><th>Date</th><th>Prévu</th><th>Bas</th><th>Haut</th></tr>';
+    data.previsions.forEach(p => {
+      html += `<tr><td>${p.ds}</td><td>${p.yhat} €</td><td>${p.yhat_lower} €</td><td>${p.yhat_upper} €</td></tr>`;
+    });
+    html += '</table>';
+    html += `<p><small>Méthode : ${data.methode}</small></p>`;
+    div.innerHTML = html;
+  } catch(e) {
+    document.getElementById('forecast').innerHTML = 'Erreur forecast';
+  }
+}
+loadForecast();
+</script>
+</body></html>
