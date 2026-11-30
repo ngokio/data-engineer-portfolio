@@ -76,16 +76,17 @@ async def anomalies(db: AsyncSession = Depends(get_db)):
 async def forecast(jours: int = 7, db: AsyncSession = Depends(get_db)):
     rows = await crud.get_daily_revenue(db)
     if not rows:
-        return {"methode": "prophet", "horizon_jours": jours, "previsions": []}
+        return {"methode": "sklearn_linear_regression", "horizon_jours": jours, "previsions": []}
 
     daily = pd.DataFrame([{"ds": r.date, "y": float(r.montant or 0)} for r in rows])
     daily["ds"] = pd.to_datetime(daily["ds"])
 
     model = train_prophet(daily)
     result = make_forecast(model, jours=jours)
+    result["ds"] = result["ds"].astype(str)
 
     return {
-        "methode": "prophet",
+        "methode": "sklearn_linear_regression",
         "horizon_jours": jours,
         "previsions": result.to_dict(orient="records")
     }
