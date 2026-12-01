@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from sqlalchemy.ext.asyncio import AsyncSession
 from .database import Base, engine, get_db
 from . import schemas, crud
+from .alerts import send_alert
 from typing import Optional
 from .config import settings
 import pandas as pd
@@ -91,6 +92,13 @@ async def forecast(jours: int = 7, db: AsyncSession = Depends(get_db)):
         "previsions": result.to_dict(orient="records")
     }
 
+
+
+@app.get("/alerts/test")
+async def alerts_test():
+    # Test avec une fausse anomalie a 2500 euros
+    result = send_alert(anomalie_montant=2500.0, seuil=1984.0, source='shopify')
+    return result
 
 @app.get("/dashboard", tags=["dashboard"])
 async def dashboard():
