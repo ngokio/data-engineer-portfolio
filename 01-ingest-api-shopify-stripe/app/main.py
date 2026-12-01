@@ -46,26 +46,24 @@ async def stats(db: AsyncSession = Depends(get_db)):
     return [{"source": r.source, "total": r.total, "total_amount": float(r.total_amount or 0)} for r in rows]
 
 @app.get("/anomalies")
-async def anomalies(db: AsyncSession = Depends(get_db)):
+async def anomalies(notify: bool = False, db: AsyncSession = Depends(get_db)):
     events = await crud.get_events(db, limit=5000)
     if not events:
         return {"total": 0, "q1": 0, "q3": 0, "seuil": 0, "anomalies": []}
 
     df = pd.DataFrame([{"amount": e.amount or 0, "source": e.source, "created_at": str(e.created_at), "id": str(e.id)} for e in events])
-    # On enlève les montants à 0, ce sont des erreurs, pas des ventes
     df = df[df["amount"] > 0]
 
-    # Seuil = top 1% des plus grosses ventes
     q1 = float(df["amount"].quantile(0.25))
     q3 = float(df["amount"].quantile(0.75))
     seuil = float(df["amount"].quantile(0.99))
 
-    # On ne garde que le TOP 10, trié de la plus grosse à la plus petite
     anom = df[df["amount"] > seuil].sort_values("amount", ascending=False).head(10).to_dict(orient="records")
 
-    # Module 9 : Alerte auto Slack si anomalie > seuil
-    for a in anom:
-        if a["amount"] > seuil:
+    # Module 9 : Alerte auto Slack SEULEMENT si notify=true
+    # Sinon, on affiche juste sans spammer
+    if notify:
+        for a in anom:
             send_alert(a["amount"], seuil, a.get("source", "shopify"))
 
     return {
