@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
         await conn.run_sync(Base.metadata.create_all)
     yield
 
-app = FastAPI(title="Data Ingest API - 【entity-Shopify¦canonical_name=Shopify】 / Stripe", lifespan=lifespan)
+app = FastAPI(title="Data Ingest API -shopify-stripe", lifespan=lifespan)
 
 @app.get("/health")
 async def health():
@@ -62,6 +62,12 @@ async def anomalies(db: AsyncSession = Depends(get_db)):
 
     # On ne garde que le TOP 10, trié de la plus grosse à la plus petite
     anom = df[df["amount"] > seuil].sort_values("amount", ascending=False).head(10).to_dict(orient="records")
+
+    # Module 9 : Alerte auto Slack si anomalie > seuil
+    for a in anom:
+        if a["amount"] > seuil:
+            send_alert(a["amount"], seuil, a.get("source", "shopify"))
+
     return {
         "total": len(events),
         "q1": round(q1, 2),
@@ -69,9 +75,6 @@ async def anomalies(db: AsyncSession = Depends(get_db)):
         "seuil": round(seuil, 2),
         "anomalies": anom
     }
-
-# Endpoint FORECAST - Module 8 etape 2
-
 
 @app.get("/forecast")
 async def forecast(jours: int = 7, db: AsyncSession = Depends(get_db)):
@@ -91,8 +94,6 @@ async def forecast(jours: int = 7, db: AsyncSession = Depends(get_db)):
         "horizon_jours": jours,
         "previsions": result.to_dict(orient="records")
     }
-
-
 
 @app.get("/alerts/test")
 async def alerts_test():
