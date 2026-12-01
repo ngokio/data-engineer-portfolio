@@ -61,3 +61,19 @@ def test_data_filter_by_source():
     # Vérifie que tout ce qu'on reçoit est bien du shopify, jamais du stripe
     for row in rows:
         assert row["source"] == "shopify"
+
+
+def test_anomalies_structure():
+    response = client.get("/anomalies")
+    assert response.status_code == 200
+    data = response.json()
+    assert "total" in data
+    assert "seuil" in data
+    assert "anomalies" in data
+
+def test_forecast_structure():
+    response = client.get("/forecast?jours=7")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["methode"] == "median_30j"
+    assert "previsions" in data

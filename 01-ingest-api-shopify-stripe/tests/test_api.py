@@ -17,3 +17,12 @@ def test_api_key_is_configured():
     # On vérifie que la clé API vient bien du .env et n'est pas vide
     assert settings.API_KEY is not None
     assert len(settings.API_KEY) > 10
+
+
+
+def test_alerts_test():
+    # /alerts/test doit répondre 200 et retourner sent / log_only / error
+    response = client.get("/alerts/test")
+    assert response.status_code == 200
+    assert response.json()["status"] in ["sent", "log_only", "error"]
+
