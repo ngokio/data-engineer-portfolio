@@ -19,7 +19,7 @@ jobs:
         run: |
           cd 01-ingest-api-shopify-stripe
           pip install -r requirements.txt
-          pip install pytest aiosqlite "httpx==0.27.2" "starlette==0.37.2"
+          pip install pytest aiosqlite "httpx==0.27.2" "starlette==0.36.3"
       - name: Run tests
         run: |
           cd 01-ingest-api-shopify-stripe
