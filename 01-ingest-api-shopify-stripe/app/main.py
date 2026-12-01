@@ -10,7 +10,7 @@ from typing import Optional
 from .config import settings
 import pandas as pd
 import os
-from app.forecast import train_prophet, make_forecast
+from .forecast import train_prophet, make_forecast
 
 API_KEY = os.getenv("API_KEY", settings.API_KEY)
 
