@@ -1,32 +1,21 @@
-# app/alerts.py - Module 9 Etape 1 : Alertes
+# app/alerts.py - Module 9 : Alertes via Resend (HTTPS)
 import os
-import smtplib
-from email.message import EmailMessage
+import json
+import urllib.request
 
 def send_alert(anomalie_montant: float, seuil: float, source: str):
-    """Envoie une alerte email quand anomalie > seuil. Si pas configuré, on log juste."""
     to_email = os.getenv("ALERT_EMAIL_TO")
-    from_email = os.getenv("ALERT_EMAIL_FROM")
-    password = os.getenv("ALERT_EMAIL_PASSWORD")
-
-    message = f"Alerte Anomalie IA : {anomalie_montant}€ détecté sur {source}, seuil {seuil}€. Vérifiez votre dashboard."
-
-    # Si pas configuré, on ne plante pas, on log
-    if not to_email or not from_email or not password:
-        print(f"[ALERT - non configuré] {message}")
+    from_email = os.getenv("ALERT_EMAIL_FROM", "onboarding@resend.dev")
+    api_key = os.getenv("RESEND_API_KEY")
+    message = f"Alerte Anomalie IA : {anomalie_montant}€ sur {source}, seuil {seuil}€. Dashboard : https://data-ingest-api-l8r1.onrender.com/dashboard"
+    if not to_email or not api_key:
+        print(f"[ALERT - non configure] {message}")
         return {"status": "log_only", "message": message}
-
     try:
-        msg = EmailMessage()
-        msg["Subject"] = f"🚨 Anomalie IA : {anomalie_montant}€ sur {source}"
-        msg["From"] = from_email
-        msg["To"] = to_email
-        msg.set_content(message + "\nDashboard : https://data-ingest-api-l8r1.onrender.com/dashboard")
-
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
-            smtp.login(from_email, password)
-            smtp.send_message(msg)
-        return {"status": "sent", "message": message}
+        data = json.dumps({"from": from_email, "to": [to_email], "subject": f"Anomalie IA : {anomalie_montant}€ sur {source}", "text": message}).encode()
+        req = urllib.request.Request("https://api.resend.com/emails", data=data, headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return {"status": "sent", "message": message}
     except Exception as e:
         print(f"[ALERT ERROR] {e}")
         return {"status": "error", "error": str(e)}
