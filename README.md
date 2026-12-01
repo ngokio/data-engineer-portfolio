@@ -1,3 +1,4 @@
+[![Tests API](https://github.com/ngokio/data-engineer-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/ngokio/data-engineer-portfolio/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-green)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
